@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Citas</title>
+<style>
+
+body{
+margin:0;
+font-family: Arial, sans-serif;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+overflow:hidden;
+}
+
+/* video de fondo */
+
+#videoFondo{
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+pointer-events: none;
+z-index: -1;
+}
+body{
+margin:0;
+overflow:hidden;
+}
+/* contenedor */
+
+.container{
+background:rgba(255,255,255,0.9);
+padding:30px;
+border-radius:12px;
+width:420px;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2,h3{
+text-align:center;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:8px;
+border:none;
+border-radius:6px;
+background:#3498db;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#2980b9;
+}
+
+.logout{
+background:#e74c3c;
+margin-bottom:10px;
+}
+
+.logout:hover{
+background:#c0392b;
+}
+
+.cita{
+background:#f1f1f1;
+padding:10px;
+margin-top:10px;
+border-left:5px solid #3498db;
+border-radius:6px;
+}
+
+</style>
+</head>
+
+<body>
+<video autoplay muted loop playsinline id="videoFondo">
+<source src="C:\Datos\citas\veterinaria.mp4" type="video/mp4">
+</video>
+
+<div class="container">
+<h2>Registro de Citas</h2>
+
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="date" id="fecha">
+<input type="time" id="hora">
+<textarea id="motivo" placeholder="Motivo de la cita"></textarea>
+<textarea id="Sintomas" placeholder="Sintomas"></textarea>
+
+<button onclick="guardarCita()">Guardar Cita</button>
+<button class="logout" onclick="logout()">Cerrar sesión</button>
+
+<h3>Citas Guardadas</h3>
+<div id="listaCitas"></div>
+</div>
+
+<script>
+
+function guardarCita(){
+
+let nombre = document.getElementById("nombre").value;
+let fecha = document.getElementById("fecha").value;
+let hora = document.getElementById("hora").value;
+let motivo = document.getElementById("motivo").value;
+let Sintomas = document.getElementById("Sintomas").value;
+
+let citas = JSON.parse(localStorage.getItem("citas")) || [];
+
+let nuevaCita = {
+nombre: nombre,
+fecha: fecha,
+hora: hora,
+motivo: motivo,
+Sintomas: Sintomas
+};
+
+citas.push(nuevaCita);
+
+localStorage.setItem("citas", JSON.stringify(citas));
+
+mostrarCitas();
+}
+
+function mostrarCitas(){
+
+let citas = JSON.parse(localStorage.getItem("citas")) || [];
+let lista = document.getElementById("listaCitas");
+
+lista.innerHTML = "";
+
+citas.forEach((cita, index) => {
+
+lista.innerHTML += `
+<div class="cita">
+<strong>${cita.nombre}</strong><br>
+Fecha: ${cita.fecha}<br>
+Hora: ${cita.hora}<br>
+Motivo: ${cita.motivo}<br>
+Sintomas: ${cita.Sintomas}<br>
+<button onclick="eliminarCita(${index})">Eliminar</button>
+</div>
+`;
+
+});
+}
+
+function eliminarCita(index){
+
+let citas = JSON.parse(localStorage.getItem("citas"));
+
+citas.splice(index,1);
+
+localStorage.setItem("citas", JSON.stringify(citas));
+
+mostrarCitas();
+}
+
+mostrarCitas();
+function logout(){
+
+localStorage.removeItem("sesion");
+
+window.location.href = "login.html";
+
+}
+
+</script>
+
+</body>
+</html>
